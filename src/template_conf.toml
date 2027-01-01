@@ -1,6 +1,9 @@
 dev_mode = false
 guilds = []
 
+# Absolute path or a path relative to bot_conf.toml. Missing folders are created.
+log_dir = "./logs"
+
 # Set this up if you wanne be mentioned on a channel every time
 # an uncaught exception occurs... for some reason
 error_channel_id = 0

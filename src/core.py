@@ -3,18 +3,19 @@ import os
 import tomllib
 from collections.abc import Callable, Generator
 from datetime import datetime, timedelta, timezone
-from typing import Any, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 import discord
 from discord import app_commands
 from discord.ext import commands
 
-import db
-import exceptions
+# The database opens on import, so resolve both supported launch locations first.
+if os.path.samefile(os.getcwd(), os.path.dirname(__file__)):
+    os.chdir(os.pardir)
 
-# If the current working directory is ./src/
-# change it to its parent, the git root directory
-os.chdir(os.getcwd().removesuffix('src'))
+import db  # noqa: E402
+import exceptions  # noqa: E402
+
 
 Missing = discord.utils._MissingSentinel
 
@@ -59,6 +60,7 @@ class BotConf(TypedDict):
     dev_mode: bool
     guilds: list[int]
     error_channel_id: int
+    log_dir: NotRequired[str]
     presence: ConfPresence
     links: ConfLinks
     emoji: ConfEmoji
@@ -89,10 +91,9 @@ else:
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger('discord')
 logger.setLevel(logging.INFO)
-LOG_DIR = './logs/'
-if not os.path.exists(LOG_DIR):
-    os.mkdir(LOG_DIR)
-logging_file = f'{LOG_DIR}{datetime.today().date()}_{bot_mode}.log'
+LOG_DIR = conf.get('log_dir') or './logs/'
+os.makedirs(LOG_DIR, exist_ok=True)
+logging_file = os.path.join(LOG_DIR, f'{datetime.today().date()}_{bot_mode}.log')
 handler = logging.FileHandler(filename=logging_file, encoding='utf-8', mode='a')
 handler.setFormatter(logging.Formatter('%(asctime)s:%(levelname)s:%(name)s: %(message)s'))
 logger.addHandler(handler)
