@@ -102,10 +102,20 @@ python3 src/run.py
 **NOTE:** The bot should be ran from the Git root directory, as shown above. But running it from `src/` will automatically change the current working directory to the root directory, so feel free to run it from there if needed.
 
 ## Configure the Bot
-Your bot configuration file is located at `bot_conf.toml`, this file is created based on `src/template_conf.toml`, so you can always check this one to see the defaults. Every setting is required to exist, but if you want to leave it empty, just set it to `0` or to an empty string `""` depending on the data type. Future updates may include new settings, so you might need to copy the new settings from `src/template_conf.toml`. Most settings have comments to show you how to use them, so if you wanna know more about them, just read the [config file](https://github.com/angeljreyes/LineBot/blob/main/src/template_conf.toml).
+Your bot configuration file is located at `bot_conf.toml`, this file is created based on `src/template_conf.toml`, so you can always check this one to see the defaults. Unless marked optional, every setting is required to exist, but if you want to leave it empty, just set it to `0` or to an empty string `""` depending on the data type. Future updates may include new settings, so you might need to copy the new settings from `src/template_conf.toml`. Most settings have comments to show you how to use them, so if you wanna know more about them, just read the [config file](https://github.com/angeljreyes/LineBot/blob/main/src/template_conf.toml).
 
 ### Dev mode
 The `dev_mode` setting, when enabled will use the guilds (guild = server) specified in `guilds` (guild IDs as a comma separated list of integers), as guild commands, so commands will only be available in these guilds, as opposed to making all commands global, which is rate limited to 200 per day. Dev mode will also show you hidden changelogs (see Changelogs and Versions) and won't add uses to the `commandstats` table in the database.
+
+### Log directory
+Set the optional `log_dir` at the top of `bot_conf.toml`, before the first table (e.g. `[token]`).
+
+```toml
+log_dir = "var/logs"
+```
+
+Relative paths start in the folder containing `bot_conf.toml`. You can also use an absolute path.
+The bot creates missing directories. Omit the setting or leave it empty to keep using `./logs/`.
 
 ### Changelogs and Versions
 The bot version is asigned in `src/core.py` as `bot_version`. This version will be used as the default version to show when using the `/changelog` command. Changelogs are stored on the database under the `changelog` table. You can use tools such as [DB Browser for SQLite](https://sqlitebrowser.org/) to view and change these values (or any data in the database for that matter). When the `hidden` field is set to `1`, that entry won't be visible for the stable version of the bot; you can use this to hide the changelogs of development versions of the bot while still storing your changes and being able to preview them.
